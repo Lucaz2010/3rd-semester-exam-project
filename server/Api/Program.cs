@@ -33,6 +33,8 @@ using (var scope = app.Services.CreateScope())
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
 
     db.CreateTable<User>(tableOptions: TableOptions.CreateIfNotExists);
+    db.CreateTable<HolidayRequest>(tableOptions: TableOptions.CreateIfNotExists);
+    db.CreateTable<PublicHoliday>(tableOptions: TableOptions.CreateIfNotExists);
 
     var adminPassword = builder.Configuration["Seed:AdminPassword"];
     if (!db.Users.Any() && adminPassword != null)
@@ -42,8 +44,32 @@ using (var scope = app.Services.CreateScope())
             UserId = Guid.NewGuid(),
             Username = "admin",
             PasswordHash = hasher.HashAndSaltPassword(adminPassword),
-            Role = Roles.Admin
+            Role = Roles.Admin,
+            EmploymentStart = DateTime.Today
         });
+    }
+
+    if (!db.PublicHolidays.Any())
+    {
+        var holidays = new Dictionary<string, string>
+        {
+            ["2026-01-01"] = "Nytårsdag", ["2026-04-02"] = "Skærtorsdag", ["2026-04-03"] = "Langfredag",
+            ["2026-04-06"] = "2. påskedag", ["2026-05-14"] = "Kristi himmelfartsdag", ["2026-05-25"] = "2. pinsedag",
+            ["2026-06-05"] = "Grundlovsdag", ["2026-12-24"] = "Juleaftensdag", ["2026-12-25"] = "1. juledag",
+            ["2026-12-31"] = "Nytårsaftensdag",
+            ["2027-01-01"] = "Nytårsdag", ["2027-03-25"] = "Skærtorsdag", ["2027-03-26"] = "Langfredag",
+            ["2027-03-29"] = "2. påskedag", ["2027-05-06"] = "Kristi himmelfartsdag", ["2027-05-17"] = "2. pinsedag",
+            ["2027-06-05"] = "Grundlovsdag", ["2027-12-24"] = "Juleaftensdag", ["2027-12-31"] = "Nytårsaftensdag"
+        };
+        foreach (var holiday in holidays)
+        {
+            db.Insert(new PublicHoliday
+            {
+                PublicHolidayId = Guid.NewGuid(),
+                Date = DateTime.Parse(holiday.Key),
+                Name = holiday.Value
+            });
+        }
     }
 }
 

@@ -11,6 +11,7 @@ public static class AuthenticationConfiguration
     public static void ConfigureDomainServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<UserService>();
+        services.AddScoped<HolidayService>();
         services.AddScoped<IPasswordHasher, Argon2PasswordHasher>();
         services.AddScoped<ITokenService, JwtTokenService>();
 
