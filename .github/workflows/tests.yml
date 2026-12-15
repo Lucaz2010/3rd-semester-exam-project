@@ -16,6 +16,7 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet build 3rd-semester-exam-project.slnx
       - run: dotnet test server/Tests/UnitTests --no-build
+      - run: dotnet test server/Tests/IntegrationTests --no-build
 
   client:
     runs-on: ubuntu-latest
