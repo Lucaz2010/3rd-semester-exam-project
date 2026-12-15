@@ -17,7 +17,20 @@ builder.Services.AddScoped<AppDbConnection>(_ =>
 
 builder.Services.ConfigureDomainServices(builder.Configuration);
 builder.Services.AddControllers();
-builder.Services.AddOpenApiDocument();
+//builder.Services.AddOpenApiDocument();
+// maybe be replaced later 
+
+builder.Services.AddOpenApiDocument(config =>
+{
+    config.AddSecurity("JWT", new NSwag.OpenApiSecurityScheme
+    {
+        Type = NSwag.OpenApiSecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+    config.OperationProcessors.Add(
+        new NSwag.Generation.Processors.Security.AspNetCoreOperationSecurityScopeProcessor("JWT"));
+});
 builder.Services.AddCors();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<MyExceptionHandler>();
