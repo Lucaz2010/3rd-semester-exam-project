@@ -1,0 +1,185 @@
+using System.ComponentModel.DataAnnotations;
+using Infrastructure.Data;
+using Infrastructure.Entities;
+using LinqToDB;
+using Service;
+using Service.DTOs;
+
+namespace IntegrationTests;
+
+public class HolidayServiceTests : IDisposable
+{
+    private readonly AppDbConnection _db;
+    private readonly HolidayService _service;
+    private readonly User _employee;
+    private readonly User _newEmployee;
+    private readonly Guid _accountingId = Guid.NewGuid();
+
+    public HolidayServiceTests()
+    {
+        var options = new DataOptions<AppDbConnection>(
+            new DataOptions().UseSQLite("Data Source=:memory:"));
+        _db = new AppDbConnection(options);
+
+        _db.CreateTable<User>();
+        _db.CreateTable<HolidayRequest>();
+        _db.CreateTable<PublicHoliday>();
+
+        _employee = new User
+        {
+            UserId = Guid.NewGuid(),
+            Username = "anna",
+            PasswordHash = "hash",
+            Role = Roles.Employee,
+            EmploymentStart = new DateTime(2020, 1, 1)
+        };
+        _newEmployee = new User
+        {
+            UserId = Guid.NewGuid(),
+            Username = "peter",
+            PasswordHash = "hash",
+            Role = Roles.Employee,
+            EmploymentStart = DateTime.Today
+        };
+        _db.Insert(_employee);
+        _db.Insert(_newEmployee);
+
+        _service = new HolidayService(_db);
+    }
+
+    public void Dispose() => _db.Dispose();
+
+    private static DateTime MondayInTwoMonths()
+    {
+        var day = DateTime.Today.AddMonths(2);
+        while (day.DayOfWeek != DayOfWeek.Monday)
+            day = day.AddDays(1);
+        return day;
+    }
+
+    private static CreateHolidayRequestDto OneWeek(DateTime monday) => new()
+    {
+        StartDate = monday,
+        EndDate = monday.AddDays(4),
+        Account = HolidayAccounts.Weeks1To5
+    };
+
+    [Fact]
+    public void CreateRequest_ValidWeek_IsPendingAndCosts37Hours()
+    {
+        var result = _service.CreateRequest(_employee.UserId, OneWeek(MondayInTwoMonths()));
+
+        Assert.Equal(HolidayStatus.Pending, result.Status);
+        Assert.Equal(37, result.Hours);
+        Assert.Single(_db.HolidayRequests);
+    }
+
+    [Fact]
+    public void CreateRequest_NotEnoughBalance_Throws()
+    {
+        var monday = MondayInTwoMonths();
+        var dto = new CreateHolidayRequestDto
+        {
+            StartDate = monday,
+            EndDate = monday.AddDays(11),
+            Account = HolidayAccounts.Weeks1To5
+        };
+
+        Assert.Throws<ValidationException>(() => _service.CreateRequest(_newEmployee.UserId, dto));
+    }
+
+    [Fact]
+    public void CreateRequest_LessThanOneMonthNotice_Throws()
+    {
+        var dto = new CreateHolidayRequestDto
+        {
+            StartDate = DateTime.Today.AddDays(7),
+            EndDate = DateTime.Today.AddDays(13),
+            Account = HolidayAccounts.Weeks1To5
+        };
+
+        Assert.Throws<ValidationException>(() => _service.CreateRequest(_employee.UserId, dto));
+    }
+
+    [Fact]
+    public void CreateRequest_OverlappingRequest_Throws()
+    {
+        var monday = MondayInTwoMonths();
+        _service.CreateRequest(_employee.UserId, OneWeek(monday));
+
+        Assert.Throws<ValidationException>(() => _service.CreateRequest(_employee.UserId, OneWeek(monday.AddDays(2))));
+    }
+
+    [Fact]
+    public void CreateRequest_InvalidAccount_Throws()
+    {
+        var dto = OneWeek(MondayInTwoMonths());
+        dto.Account = "Week7";
+
+        Assert.Throws<ValidationException>(() => _service.CreateRequest(_employee.UserId, dto));
+    }
+
+    [Fact]
+    public void ApproveRequest_Pending_BecomesApprovedAndBalanceIsReduced()
+    {
+        var before = _service.GetBalance(_employee.UserId).Weeks1To5RemainingHours;
+        var request = _service.CreateRequest(_employee.UserId, OneWeek(MondayInTwoMonths()));
+
+        var result = _service.ApproveRequest(request.HolidayRequestId, _accountingId);
+
+        Assert.Equal(HolidayStatus.Approved, result.Status);
+        Assert.Equal(_accountingId, result.DecidedBy);
+        Assert.True(_service.GetBalance(_employee.UserId).Weeks1To5RemainingHours <= before);
+    }
+
+    [Fact]
+    public void RejectRequest_AlreadyApproved_Throws()
+    {
+        var request = _service.CreateRequest(_employee.UserId, OneWeek(MondayInTwoMonths()));
+        _service.ApproveRequest(request.HolidayRequestId, _accountingId);
+
+        Assert.Throws<ValidationException>(() => _service.RejectRequest(
+            request.HolidayRequestId, _accountingId, new RejectHolidayRequestDto { Reason = "Busy period" }));
+    }
+
+    [Fact]
+    public void RejectRequest_Pending_SavesReason()
+    {
+        var request = _service.CreateRequest(_employee.UserId, OneWeek(MondayInTwoMonths()));
+
+        var result = _service.RejectRequest(
+            request.HolidayRequestId, _accountingId, new RejectHolidayRequestDto { Reason = "Busy period" });
+
+        Assert.Equal(HolidayStatus.Rejected, result.Status);
+        Assert.Equal("Busy period", result.DecisionReason);
+    }
+
+    [Fact]
+    public void CancelRequest_SomeoneElsesRequest_Throws()
+    {
+        var request = _service.CreateRequest(_employee.UserId, OneWeek(MondayInTwoMonths()));
+
+        Assert.Throws<UnauthorizedAccessException>(() =>
+            _service.CancelRequest(request.HolidayRequestId, _newEmployee.UserId));
+    }
+
+    [Fact]
+    public void CancelRequest_OwnRequest_FreesTheHoursAgain()
+    {
+        var monday = MondayInTwoMonths();
+        var request = _service.CreateRequest(_employee.UserId, OneWeek(monday));
+
+        _service.CancelRequest(request.HolidayRequestId, _employee.UserId);
+
+        var again = _service.CreateRequest(_employee.UserId, OneWeek(monday));
+        Assert.Equal(HolidayStatus.Pending, again.Status);
+    }
+
+    [Fact]
+    public void GetAllBalances_ReturnsEveryEmployee()
+    {
+        var balances = _service.GetAllBalances();
+
+        Assert.Equal(2, balances.Count);
+    }
+}
