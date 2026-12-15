@@ -8,8 +8,10 @@ public class AppDbConnection : DataConnection
 {
     public AppDbConnection(DataOptions<AppDbConnection> options) : base(options.Options)
     {
-        
+
     }
-  
+
     public ITable<User> Users => this.GetTable<User>();
+    public ITable<HolidayRequest> HolidayRequests => this.GetTable<HolidayRequest>();
+    public ITable<PublicHoliday> PublicHolidays => this.GetTable<PublicHoliday>();
 }
