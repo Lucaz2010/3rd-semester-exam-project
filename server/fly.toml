@@ -1,0 +1,23 @@
+app = 'business-esbjerg-holiday-api-examproj'
+primary_region = 'arn'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[env]
+  ASPNETCORE_URLS = 'http://+:8080'
+  ASPNETCORE_ENVIRONMENT = 'Production'
+  DOTNET_gcServer = '0'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'suspend'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '512mb'
+  cpu_kind = 'shared'
+  cpus = 1
