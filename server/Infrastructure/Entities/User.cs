@@ -2,14 +2,18 @@ namespace Infrastructure.Entities;
 
 using LinqToDB.Mapping;
 
-
+[Table("users")]
 public class User
 {
     [PrimaryKey]
-    public string UserId { get; set; }
-    public string Username { get; set; }
-    public string PasswordHash { get; set; }
+    public Guid UserId { get; set; }
 
-    public string Role { get; set; }
+    [Column, NotNull]
+    public string Username { get; set; } = "";
 
+    [Column, NotNull]
+    public string PasswordHash { get; set; } = "";
+
+    [Column, NotNull]
+    public string Role { get; set; } = Roles.Employee;
 }
