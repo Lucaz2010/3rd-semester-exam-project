@@ -1,4 +1,4 @@
-app = 'business-esbjerg-holiday-api'
+app = 'business-esbjerg-holiday-api-examproj'
 primary_region = 'arn'
 
 [build]
