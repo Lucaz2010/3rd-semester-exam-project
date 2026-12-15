@@ -7,6 +7,7 @@ primary_region = 'arn'
 [env]
   ASPNETCORE_URLS = 'http://+:8080'
   ASPNETCORE_ENVIRONMENT = 'Production'
+  DOTNET_gcServer = '0'
 
 [http_service]
   internal_port = 8080
@@ -17,6 +18,6 @@ primary_region = 'arn'
   processes = ['app']
 
 [[vm]]
-  memory = '256mb'
+  memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1
