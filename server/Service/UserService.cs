@@ -31,7 +31,13 @@ public class UserService(AppDbConnection db, IPasswordHasher passwordHasher, ITo
             UserId = Guid.NewGuid(),
             Username = dto.Username,
             PasswordHash = passwordHasher.HashAndSaltPassword(dto.Password),
-            Role = dto.Role
+            Role = dto.Role,
+            EmploymentStart = dto.EmploymentStart.Date,
+            MondayHours = dto.MondayHours,
+            TuesdayHours = dto.TuesdayHours,
+            WednesdayHours = dto.WednesdayHours,
+            ThursdayHours = dto.ThursdayHours,
+            FridayHours = dto.FridayHours
         };
         db.Insert(user);
 
