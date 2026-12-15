@@ -3,23 +3,20 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Service;
 using Service.Security;
-using Service.Security.Authorization;
 
 namespace Api;
 
 public static class AuthenticationConfiguration
 {
-    public static void ConfigureDomainServices(
-        this IServiceCollection services,IConfiguration configuration)
-        
+    public static void ConfigureDomainServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<UserService>();
         services.AddScoped<IPasswordHasher, Argon2PasswordHasher>();
-        services.AddScoped<IAuthorizationService, JWTAuthorizationService>();
-        
+        services.AddScoped<ITokenService, JwtTokenService>();
+
         var jwtSecret = configuration["JwtSecret"]
                         ?? throw new InvalidOperationException("JwtSecret is missing.");
-        
+
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
@@ -29,13 +26,12 @@ public static class AuthenticationConfiguration
                     ValidIssuer = configuration["Jwt:Issuer"],
                     ValidateAudience = true,
                     ValidAudience = configuration["Jwt:Audience"],
-                    ClockSkew = TimeSpan.Zero,
                     ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero,
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
                 };
             });
         services.AddAuthorization();
-
     }
 }

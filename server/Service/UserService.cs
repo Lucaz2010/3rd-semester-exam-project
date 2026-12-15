@@ -1,54 +1,56 @@
-using Service.Security.Authorization;
+using System.ComponentModel.DataAnnotations;
 using Infrastructure.Data;
+using Infrastructure.Entities;
+using LinqToDB;
 using Service.DTOs;
 using Service.Security;
 
 namespace Service;
 
-
-public class UserService (AppDbConnection db,IPasswordHasher passwordHasher,
-IAuthorizationService authorizationService)
+public class UserService(AppDbConnection db, IPasswordHasher passwordHasher, ITokenService tokenService)
 {
-    
     public List<UserDto> GetUsers()
     {
-        throw new NotImplementedException();
+        return db.Users
+            .OrderBy(u => u.Username)
+            .ToList()
+            .Select(u => new UserDto(u))
+            .ToList();
     }
 
-    public UserDto CreateUser(CreateUserRequestDto dto, string currentUserId)
+    public UserDto CreateUser(CreateUserRequestDto dto)
     {
-        throw new NotImplementedException();
-    }
+        if (dto.Role != Roles.Employee && dto.Role != Roles.Accounting && dto.Role != Roles.Admin)
+            throw new ValidationException("Invalid role.");
 
+        if (db.Users.Any(u => u.Username == dto.Username))
+            throw new ValidationException("Username is already taken.");
+
+        var user = new User
+        {
+            UserId = Guid.NewGuid(),
+            Username = dto.Username,
+            PasswordHash = passwordHasher.HashAndSaltPassword(dto.Password),
+            Role = dto.Role
+        };
+        db.Insert(user);
+
+        return new UserDto(user);
+    }
 
     public LoginResponseDto Login(LoginRequestDto dto)
     {
-        var user = db.Users
-            .FirstOrDefault(u =>
-                u.Username == dto.Username);
-        if (user == null)
-        {
-            throw new UnauthorizedAccessException("Invalid username or password.");
-        }
-        
-        bool passwordIsValid = passwordHasher.VerifyPassword(
-            dto.Password,
-            user.PasswordHash
-            
-        );
+        var user = db.Users.FirstOrDefault(u => u.Username == dto.Username);
 
-        if (!passwordIsValid)
-        {
+        if (user == null || !passwordHasher.VerifyPassword(dto.Password, user.PasswordHash))
             throw new UnauthorizedAccessException("Invalid username or password.");
-        }
 
         return new LoginResponseDto
         {
             UserId = user.UserId,
             Username = user.Username,
             Role = user.Role,
-            Token = authorizationService.GenerateToken(user)
+            Token = tokenService.GenerateToken(user)
         };
-        
     }
 }
