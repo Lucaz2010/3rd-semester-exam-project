@@ -208,13 +208,15 @@ _After:_ `<!-- screenshot -->`
 - admin creates users with their own work schedule
 - employees see both balances, holiday periods and expiry dates, and request and cancel holiday
 - accounting approves or rejects with a reason and sees every employee's balance and next expiry
+- accounting cancels approved holiday with a reason, registers that an employee leaves, and registers payouts in hours
+- admin changes holiday rules from a future date without changing history
 - everything is deployed and tested in CI
 
 **Known issues / limitations:**
 - Cold start of 5–10 s after idle (see Sustainability).
 - Development and production share the same Neon database. A separate Neon branch for production would be better.
 - CORS allows any origin. The JWT is sent in a header (not a cookie), so the risk is limited, but it should be restricted to the client URL.
-- Rules (2.08 days, 3.083 h, notice periods, periods) are constants in `HolidayCalculator`, not admin-editable.
+- The earning and usage periods (1 Sep – 31 Aug, 1 May – 30 Apr, …) are still fixed in `HolidayCalculator`. Only the accrual rates and notice months are parameters.
 - Public holidays are seeded for 2026–2027 only.
 - The JWT is stored in `sessionStorage` and there is no refresh token. The user must log in again after 60 minutes.
 
@@ -234,11 +236,10 @@ What I would build with more time, and how:
    - The calculator uses the schedule valid on each date, both for accrual and for the cost of a holiday day.
    - When a schedule changes, the remaining balance is converted so the number of *days* stays the same.
    - Today, one current schedule (hours per weekday) is stored on the user.
-2. **Rules as parameters with effective dates.**
-   - A `rule_parameters` table (key, value, effective_from), editable by the system owner.
-   - The calculator looks up the value valid on the date being calculated, so changing 2.08 to 2.16 never changes past holiday years.
-   - The system owner can also add public holidays and company days off.
-   - Presets would be sets of parameters.
+2. **More rules as parameters, and presets.** Accrual rates and notice months are parameters already (see Added features). Next:
+   - make the periods parameters too
+   - let the system owner add public holidays and company days off
+   - add presets: ready-made sets of parameters the admin picks as a starting point
 3. **Team holiday calendar.** A calendar/Gantt view where everyone can see everyone's planned holiday and how many people are absent on a given day.
 4. **Balance on a future date.** `GetBalance?asOf=2027-12-01` (the calculator already takes an `asOf` date), so an employee can see how much holiday they will have if they wait.
 5. **Holiday debt.** Allow up to one week of negative balance, but require the balance to be 0 or positive on 31 August.
@@ -248,6 +249,7 @@ What I would build with more time, and how:
 9. **Holiday obstacles and the main holiday rule.**
    - Illness before or during a holiday.
    - Checking the 15 consecutive days between May and September.
+   - Flagging balances that must be taken, transferred or paid out before they expire.
 10. More tests: controller/API tests with `WebApplicationFactory`, and more E2E flows (approve/reject).
 
 ---
