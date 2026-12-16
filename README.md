@@ -128,8 +128,8 @@ Mostly **test-last (TL)**: the calculator and services were written first, then 
 
 | Level | Project | What | Count |
 |---|---|---|---|
-| Unit | `Tests/UnitTests` | `HolidayCalculator`: weekday cost, full week = 37 h, weekends/public holidays, yearly accrual, week-6 periods, mid-month start, part time, used hours, main holiday | 15 |
-| Integration | `Tests/IntegrationTests` | `HolidayService` and `UserService` with Linq2DB on in-memory SQLite: create/approve/reject/cancel, notice, overlap, balance, password hashing, login | 16 |
+| Unit | `Tests/UnitTests` | `HolidayCalculator`: weekday cost, full week = 37 h, weekends/public holidays, yearly accrual, week-6 periods, mid-month start, part time, used hours, main holiday, rule changes, leaving mid-month, payouts | 21 |
+| Integration | `Tests/IntegrationTests` | `HolidayService` and `UserService` with Linq2DB on in-memory SQLite: create/approve/reject/cancel, notice, overlap, balance, password hashing, login, rule service, employer cancellation, payouts | 30 |
 | E2E | `Tests/E2E` | Playwright against the deployed client: wrong password, employee sees balance, employee blocked from accounting, request + cancel holiday, accounting page | 5 |
 
 **GitHub Actions** (`.github/workflows/tests.yml`):
