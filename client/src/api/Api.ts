@@ -747,5 +747,30 @@ export class Api<
         format: "json",
         ...params,
       }),
+
+    /**
+     * No description
+     *
+     * @tags User
+     * @name UserSetEmploymentEnd
+     * @request POST:/User/SetEmploymentEnd/{userId}
+     * @secure
+     */
+    userSetEmploymentEnd: (
+      userId: string,
+      query?: {
+        /** @format date-time */
+        employmentEnd?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<UserDto, any>({
+        path: `/User/SetEmploymentEnd/${userId}`,
+        method: "POST",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
   };
 }
