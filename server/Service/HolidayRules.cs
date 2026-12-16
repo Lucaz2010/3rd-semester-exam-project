@@ -4,6 +4,7 @@ namespace Service;
 
 public class HolidayRules(List<RuleParameter> parameters)
 {
+    // The value of a rule on a date = the newest value that had started on that date
     public double Get(string key, DateTime date)
     {
         var parameter = parameters
@@ -11,7 +12,10 @@ public class HolidayRules(List<RuleParameter> parameters)
             .OrderByDescending(p => p.EffectiveFrom)
             .FirstOrDefault();
 
-        return parameter?.Value ?? throw new InvalidOperationException($"No value for {key} on {date:yyyy-MM-dd}.");
+        if (parameter == null)
+            throw new InvalidOperationException($"No value for {key} on {date:yyyy-MM-dd}.");
+
+        return parameter.Value;
     }
 
     public static List<RuleParameter> Defaults()
