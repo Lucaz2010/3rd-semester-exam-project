@@ -159,6 +159,20 @@ public class HolidayService(AppDbConnection db)
         if (dto.Account != HolidayAccounts.Weeks1To5 && dto.Account != HolidayAccounts.Week6)
             throw new ValidationException("Invalid account.");
 
+        // The 5th week: only from weeks 1-5 and at most one week of the person's own hours
+        if (dto.Reason == PayoutReasons.FifthWeekNotTaken)
+        {
+            if (dto.Account != HolidayAccounts.Weeks1To5)
+                throw new ValidationException("The 5th week can only be paid out from weeks 1-5.");
+
+            var oneWeek = HolidayCalculator.WeeklyHours(user);
+            if (dto.Hours > oneWeek)
+                throw new ValidationException($"The 5th week is at most one week ({oneWeek} hours).");
+        }
+
+        if (dto.Reason == PayoutReasons.Week6NotUsed && dto.Account != HolidayAccounts.Week6)
+            throw new ValidationException("This reason can only be used for the 6th week.");
+
         var balance = CalculateBalance(user, GetPublicHolidays());
         var period = balance.Periods.FirstOrDefault(p => p.Account == dto.Account
                                                          && p.EarnedFrom == dto.PeriodEarnedFrom.Date);
