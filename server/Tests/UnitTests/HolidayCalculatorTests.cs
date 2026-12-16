@@ -158,13 +158,13 @@ public class HolidayCalculatorTests
     public void IsMainHoliday_ThreeWeeksInJuly_IsTrue()
     {
         Assert.True(HolidayCalculator.IsMainHoliday(FullTimeUser(),
-            new DateTime(2027, 7, 5), new DateTime(2027, 7, 23), _publicHolidays));
+            new DateTime(2027, 7, 5), new DateTime(2027, 7, 23), _publicHolidays, Rules));
     }
 
     [Fact]
     public void IsMainHoliday_OneWeekInJuly_IsFalse()
     {
         Assert.False(HolidayCalculator.IsMainHoliday(FullTimeUser(),
-            new DateTime(2027, 7, 5), new DateTime(2027, 7, 9), _publicHolidays));
+            new DateTime(2027, 7, 5), new DateTime(2027, 7, 9), _publicHolidays, Rules));
     }
 }
