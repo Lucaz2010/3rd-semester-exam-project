@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { UserDto } from "../api/Api.ts";
 import { api, errorMessage } from "../auth";
 import { formatDate } from "../format";
+import RuleParameters from "../components/RuleParameters";
 
 export default function AdminPage() {
     const [users, setUsers] = useState<UserDto[]>([]);
@@ -91,6 +92,8 @@ export default function AdminPage() {
                 ))}
                 </tbody>
             </table>
+
+            <RuleParameters />
         </div>
     );
 }
