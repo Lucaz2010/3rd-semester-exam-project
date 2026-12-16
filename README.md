@@ -128,7 +128,7 @@ Mostly **test-last (TL)**: the calculator and services were written first, then 
 
 | Level | Project | What | Count |
 |---|---|---|---|
-| Unit | `Tests/UnitTests` | `HolidayCalculator`: weekday cost, full week = 37 h, weekends/public holidays, yearly accrual, week-6 periods, mid-month start, part time, used hours, main holiday, rule changes, leaving mid-month, payouts | 21 |
+| Unit | `Tests/UnitTests` | `HolidayCalculator`: weekday cost, full week = 37 h, weekends/public holidays, yearly accrual, week-6 periods, mid-month start, part time, used hours, main holiday, rule changes, leaving mid-month, payouts | 22 |
 | Integration | `Tests/IntegrationTests` | `HolidayService` and `UserService` with Linq2DB on in-memory SQLite: create/approve/reject/cancel, notice, overlap, balance, password hashing, login, rule service, employer cancellation, payouts | 30 |
 | E2E | `Tests/E2E` | Playwright against the deployed client: wrong password, employee sees balance, employee blocked from accounting, request + cancel holiday, accounting page | 5 |
 
@@ -216,7 +216,7 @@ _After:_ `<!-- screenshot -->`
 - Cold start of 5–10 s after idle (see Sustainability).
 - Development and production share the same Neon database. A separate Neon branch for production would be better.
 - CORS allows any origin. The JWT is sent in a header (not a cookie), so the risk is limited, but it should be restricted to the client URL.
-- The earning and usage periods (1 Sep – 31 Aug, 1 May – 30 Apr, …) are still fixed in `HolidayCalculator`. Only the accrual rates and notice months are parameters.
+- The earning and usage periods (1 Sep – 31 Aug, 1 May – 30 Apr, …) are still fixed in `HolidayCalculator`. Only the accrual rates, notice months and main holiday rule are parameters.
 - Public holidays are seeded for 2026–2027 only.
 - The JWT is stored in `sessionStorage` and there is no refresh token. The user must log in again after 60 minutes.
 
