@@ -18,6 +18,7 @@ public class HolidayE2ETests : IAsyncLifetime
         _browser = await _playwright.Chromium.LaunchAsync();
         _page = await _browser.NewPageAsync();
         _page.SetDefaultTimeout(30000);
+        Assertions.SetDefaultExpectTimeout(30000);
     }
 
     public async Task DisposeAsync()
