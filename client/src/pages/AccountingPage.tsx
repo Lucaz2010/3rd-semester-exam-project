@@ -61,6 +61,19 @@ export default function AccountingPage() {
         }
     }
 
+    async function handleEmploymentEnd(userId: string) {
+        const employmentEnd = prompt("Last day of employment (yyyy-mm-dd):");
+        if (!employmentEnd) return;
+
+        setError("");
+        try {
+            await api.user.userSetEmploymentEnd(userId, { employmentEnd });
+            await load();
+        } catch (error) {
+            setError(errorMessage(error));
+        }
+    }
+
     return (
         <div className="flex flex-col gap-6">
             <h1 className="text-2xl font-bold">Accounting</h1>
@@ -120,7 +133,7 @@ export default function AccountingPage() {
                 <h2 className="text-xl font-bold mb-2">Employee balances</h2>
                 <table className="table bg-base-200">
                     <thead>
-                    <tr><th>Employee</th><th>Weeks 1-5</th><th>6th week</th><th>Next expiry</th></tr>
+                    <tr><th>Employee</th><th>Weeks 1-5</th><th>6th week</th><th>Next expiry</th><th></th></tr>
                     </thead>
                     <tbody>
                     {balances.map(b => {
@@ -134,6 +147,9 @@ export default function AccountingPage() {
                                 <td>{b.weeks1To5RemainingHours} h (≈ {hoursToDays(b.weeks1To5RemainingHours)} days)</td>
                                 <td>{b.week6RemainingHours} h (≈ {hoursToDays(b.week6RemainingHours)} days)</td>
                                 <td>{next && `${next.remainingHours} h ${accountName(next.account)} expires ${formatDate(next.usableTo)}`}</td>
+                                <td>
+                                    <button className="btn btn-xs" onClick={() => handleEmploymentEnd(b.userId!)}>Leaves company</button>
+                                </td>
                             </tr>
                         );
                     })}

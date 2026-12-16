@@ -29,4 +29,11 @@ public class UserController(UserService service) : ControllerBase
     {
         return service.GetUsers();
     }
+
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Accounting}")]
+    [HttpPost(nameof(SetEmploymentEnd) + "/{userId}")]
+    public UserDto SetEmploymentEnd([FromRoute] Guid userId, [FromQuery] DateTime employmentEnd)
+    {
+        return service.SetEmploymentEnd(userId, employmentEnd);
+    }
 }

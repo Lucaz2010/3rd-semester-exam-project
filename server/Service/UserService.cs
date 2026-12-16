@@ -44,6 +44,20 @@ public class UserService(AppDbConnection db, IPasswordHasher passwordHasher, ITo
         return new UserDto(user);
     }
 
+    public UserDto SetEmploymentEnd(Guid userId, DateTime employmentEnd)
+    {
+        var user = db.Users.FirstOrDefault(u => u.UserId == userId)
+                   ?? throw new KeyNotFoundException("User not found.");
+
+        if (employmentEnd.Date < user.EmploymentStart)
+            throw new ValidationException("Employment cannot end before it started.");
+
+        user.EmploymentEnd = employmentEnd.Date;
+        db.Update(user);
+
+        return new UserDto(user);
+    }
+
     public LoginResponseDto Login(LoginRequestDto dto)
     {
         var user = db.Users.FirstOrDefault(u => u.Username == dto.Username);

@@ -81,6 +81,24 @@ public class UserServiceTests : IDisposable
     }
 
     [Fact]
+    public void SetEmploymentEnd_ValidDate_IsSaved()
+    {
+        var user = _service.CreateUser(Anna());
+
+        _service.SetEmploymentEnd(user.UserId, new DateTime(2026, 12, 31));
+
+        Assert.Equal(new DateTime(2026, 12, 31), _db.Users.Single().EmploymentEnd);
+    }
+
+    [Fact]
+    public void SetEmploymentEnd_BeforeStart_Throws()
+    {
+        var user = _service.CreateUser(Anna());
+
+        Assert.Throws<ValidationException>(() => _service.SetEmploymentEnd(user.UserId, new DateTime(2023, 12, 31)));
+    }
+
+    [Fact]
     public void Login_WrongPassword_Throws()
     {
         _service.CreateUser(Anna());
