@@ -127,7 +127,7 @@ export default function HolidayPage() {
                 <h2 className="text-xl font-bold mb-2">Holiday periods</h2>
                 <table className="table bg-base-200">
                     <thead>
-                    <tr><th>Account</th><th>Earned</th><th>Usable</th><th>Earned h</th><th>Used h</th><th>Remaining h</th><th>Expires</th></tr>
+                    <tr><th>Account</th><th>Earned</th><th>Usable</th><th>Earned h</th><th>Used h</th><th>Paid out h</th><th>Remaining h</th><th>Expires</th></tr>
                     </thead>
                     <tbody>
                     {balance?.periods?.map(p => (
@@ -137,6 +137,7 @@ export default function HolidayPage() {
                             <td>{formatDate(p.usableFrom)}</td>
                             <td>{p.earnedHours}</td>
                             <td>{p.usedHours}</td>
+                            <td>{p.paidOutHours}</td>
                             <td>{p.remainingHours}</td>
                             <td>{formatDate(p.usableTo)}</td>
                         </tr>

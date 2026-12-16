@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { BalanceDto, HolidayRequestDto } from "../api/Api.ts";
 import { api, errorMessage } from "../auth";
 import { accountName, formatDate, hoursToDays } from "../format";
+import PayoutForm from "../components/PayoutForm";
 
 export default function AccountingPage() {
     const [pending, setPending] = useState<HolidayRequestDto[]>([]);
@@ -156,6 +157,8 @@ export default function AccountingPage() {
                     </tbody>
                 </table>
             </div>
+
+            <PayoutForm balances={balances} onSaved={load} />
         </div>
     );
 }
