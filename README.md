@@ -19,8 +19,9 @@ A distributed system where employees at Business Esbjerg apply for holiday and t
 | anna | Employee1! | Employee (full time) |
 | peter | Employee2! | Employee (part time, no Fridays) |
 | karen | Accounting1! | Accounting |
+| admin | Admin1234! | Admin |
 
-Demo accounts only, no real data. The admin password is not in the repository (it is a Fly.io secret).
+Demo accounts only, no real data.
 
 ---
 
