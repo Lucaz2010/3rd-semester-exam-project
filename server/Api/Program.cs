@@ -18,8 +18,6 @@ builder.Services.AddScoped<AppDbConnection>(_ =>
 
 builder.Services.ConfigureDomainServices(builder.Configuration);
 builder.Services.AddControllers();
-//builder.Services.AddOpenApiDocument();
-// maybe be replaced later 
 
 builder.Services.AddOpenApiDocument(config =>
 {
