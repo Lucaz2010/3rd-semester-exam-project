@@ -174,6 +174,33 @@ _After:_ `<!-- screenshot -->`
 
 ---
 
+## Added features
+
+### Rules as parameters with effective dates
+- The holiday rules are stored in `rule_parameters` (key, value, effective from) instead of being hardcoded: days earned per month (2.08), week-6 hours per month (3.083), and notice months (1 / 3).
+- A change is always a **new row**. Rows are never edited or deleted, and a new value cannot start in the past, so history is never rewritten.
+- `HolidayRules.Get(key, date)` returns the value valid on a date. The calculator uses the value valid in each month.
+- Admin adds values on the Admin page; Admin and Accounting can see the history.
+
+### Employer cancellation with a reason
+- Accounting can cancel an **approved** holiday that has **not started yet**. A reason is required and stored together with who cancelled it.
+- A holiday that has started cannot be interrupted.
+
+### Leaving the company
+- Accounting sets the employee's last day of employment.
+- Accrual stops on that day (exact days in the last month), so the remaining balance is what must be settled.
+
+### Payouts (in hours)
+- Accounting registers that hours from a period are paid out instead of taken. Employees cannot request payouts.
+- Allowed reasons: leaving the company, 5th week not taken or transferred, week 6 not used by 30 April, holiday obstacle.
+- Rules per reason:
+  - the 5th week can only come from weeks 1–5 and is at most one week of the employee's own hours
+  - the week-6 reason can only be used on the week-6 account
+- Remaining = earned − used − paid out. Payouts are subtracted before requests, so requests cannot use paid-out hours.
+- Hours only: the amount in DKK is handled by payroll (status meeting 16 Nov).
+
+---
+
 ## Current state
 
 **Works:**
