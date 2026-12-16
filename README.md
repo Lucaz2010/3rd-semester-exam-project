@@ -10,7 +10,7 @@ A distributed system where employees at Business Esbjerg apply for holiday and t
 | API (Swagger) | https://business-esbjerg-holiday-api-examproj.fly.dev/swagger |
 | Repository | https://github.com/Lucaz2010/3rd-semester-exam-project |
 
-> The API and database sleep when idle (Fly.io auto-suspend, Neon autosuspend). The first request after a few minutes can take 5–10 seconds.
+> The API and database sleep when idle (Fly.io auto-stop, Neon autosuspend). The first request after a few minutes can take 5–10 seconds.
 
 ### Demo users
 
@@ -38,8 +38,8 @@ React client (Fly.io, nginx)  --HTTPS/JSON + JWT-->  .NET Web API (Fly.io)  --Li
 | Project | Responsibility |
 |---|---|
 | `Api` | Controllers, `Program.cs` (DI, JWT, CORS, NSwag, table creation + seeding), `MyExceptionHandler` (maps exceptions to 400/401/404/500) |
-| `Service` | Business logic: `UserService`, `HolidayService`, `HolidayCalculator`, DTOs, `Argon2PasswordHasher`, `JwtTokenService` |
-| `Infrastructure` | Linq2DB `AppDbConnection` and entities (`User`, `HolidayRequest`, `PublicHoliday`) |
+| `Service` | Business logic: `UserService`, `HolidayService`, `HolidayCalculator`, `HolidayRules`, `RuleService`, DTOs, `Argon2PasswordHasher`, `JwtTokenService` |
+| `Infrastructure` | Linq2DB `AppDbConnection` and entities (`User`, `HolidayRequest`, `PublicHoliday`, `RuleParameter`, `Payout`) |
 | `Tests/UnitTests` | Unit tests of `HolidayCalculator` (no database) |
 | `Tests/IntegrationTests` | Services + Linq2DB against an in-memory SQLite database |
 | `Tests/E2E` | Playwright tests against the deployed client |
@@ -54,14 +54,14 @@ React + TypeScript + Vite, React Router, Tailwind/daisyUI. The API client `src/a
 |---|---|---|
 | `/login` | Login | everyone |
 | `/holiday` | Own balance, holiday periods with expiry, request + cancel holiday | logged in |
-| `/accounting` | Pending requests (approve/reject), balances of all employees | Accounting, Admin |
-| `/admin` | Create users, list users | Admin |
+| `/accounting` | Pending requests (approve/reject), cancel approved holiday, balances of all employees, leaving the company, payouts | Accounting, Admin |
+| `/admin` | Create users, list users, holiday rules | Admin |
 
 ---
 
 ## How holiday is calculated
 
-**No balance is stored in the database.** The database only stores history: users (employment start, hours per weekday), holiday requests (dates, account, status) and public holidays. Every balance is calculated from that history each time (`Service/HolidayCalculator.cs`). This means a balance can never get out of sync with the requests.
+**No balance is stored in the database.** The database only stores history: users (employment start, hours per weekday), holiday requests (dates, account, status), public holidays, rule parameters and payouts. Every balance is calculated from that history each time (`Service/HolidayCalculator.cs`). This means a balance can never get out of sync with the requests.
 
 1. **Cost of a request.** Each day costs the employee's own hours for that weekday (default Mon–Thu 7.5 h, Fri 7 h). Weekends and public holidays cost 0. A full week = 37 h.
 2. **Earned.** Per calendar month of employment:
@@ -103,6 +103,11 @@ React + TypeScript + Vite, React Router, Tailwind/daisyUI. The API client `src/a
 | `POST /Holiday/CancelRequest/{id}` (own requests only) | ❌ | ✅ | ✅ | ✅ |
 | `GET /Holiday/GetRequests`, `GetAllBalances`, `GetBalance/{userId}` | ❌ | ❌ | ✅ | ✅ |
 | `POST /Holiday/ApproveRequest/{id}`, `RejectRequest/{id}` | ❌ | ❌ | ✅ | ✅ |
+| `POST /Holiday/EmployerCancelRequest/{id}` | ❌ | ❌ | ✅ | ✅ |
+| `POST /Holiday/RegisterPayout`, `GET /Holiday/GetPayouts` | ❌ | ❌ | ✅ | ✅ |
+| `POST /User/SetEmploymentEnd/{userId}` | ❌ | ❌ | ✅ | ✅ |
+| `GET /Rule/GetParameters` | ❌ | ❌ | ✅ | ✅ |
+| `POST /Rule/AddParameter` | ❌ | ❌ | ❌ | ✅ |
 
 - The user id always comes from the JWT, never from the request body, so an employee cannot act on behalf of someone else.
 - Only an Admin can create users and choose their role, which prevents privilege escalation.
@@ -277,16 +282,16 @@ SEO went from 82 to 100 after adding a page title, a meta description and a vali
 
 I used **Claude Code** (Anthropic) as an assistant during the project.
 
-Created the feature branches names, write the commit messages and pull request descriptions, push the code, and run the Fly.io deployments from the command line, all under my direction.
-I reviewed every pull request myself, left the review comments, and merged them into main." 
+Created the feature branches, wrote the commit messages and pull request descriptions, pushed the code, and ran the Fly.io deployments from the command line, all under my direction.
+I reviewed every pull request myself, left the review comments, and merged them into `main`.
 
 Other examples of AI assistance:
 - Main help with Playwright E2E tests against the deployed system.
-- Syntax problems, logic reviews, brainstorming the aplication design.
+- Syntax problems, logic reviews, brainstorming the application design.
 
 
 **Files generated by AI (then reviewed, tested and adjusted by me):**
-- Big help on server/Tests/E2E/HolidayE2ETests.cs`
+- Big help on `server/Tests/E2E/HolidayE2ETests.cs`
 - Big help on frontend such as  `client/src/pages/*`, `client/src/components/*`, `client/src/auth.ts`, `client/src/format.ts`
 - `server/Dockerfile`, `server/fly.toml`, `client/Dockerfile`, `client/nginx.conf`, `client/fly.toml`
 - `.github/workflows/tests.yml`
@@ -297,7 +302,7 @@ Other examples of AI assistance:
 - a vulnerable transitive package
 - the API running out of memory on Fly.io
 -  Merge conflict with an old, duplicate holiday implementation on main (PR #10). Fix: kept the calculator-based version (#16).
-- Payout allowed 184.7 h as "5th week not taken", which you found while testing. Fix: max one week, only from the right account (#40).
+- Payout allowed 184.7 h as "5th week not taken", which I found while testing. Fix: max one week, only from the right account (#40).
 - New rules would never reach the live database, because seeding only ran on an empty table. Fix: seed each missing rule (#46).
 
 **Text:** AI generated the first draft of this README, which I then edited. Other parts also edited with AI
