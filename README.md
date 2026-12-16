@@ -152,15 +152,17 @@ dotnet test server/Tests/E2E
 - **Code reviews:** PRs were reviewed before merging. I worked alone, so the reviews are self-reviews, supported by AI feedback (see AI disclosure).
 - **GitHub Project board:**
 
-  _Halfway:_ `<!-- screenshot -->`
+  _Halfway:_ The board was organised late in the project, so only the final state is shown.
 
-  _End:_ `<!-- screenshot -->`
+  _End:_
+
+  ![Board at the end](docs/board-end.png)
 
 ---
 
 ## Sustainability
 
-- **Auto-suspend:** API and client machines on Fly.io suspend when idle, and the Neon database autosuspends. No energy is used when nobody uses the system.
+- **Auto-stop:** API and client machines on Fly.io stop when idle, and the Neon database autosuspends. No energy is used when nobody uses the system.
 - **Small images:** the client is served as static files by `nginx:alpine` (no Node server at runtime). Assets are gzip-compressed and cached for a year, so returning users download almost nothing.
 - **Less data over the wire:** balances are calculated on the server and only the result is sent. No unused template assets in the client.
 - **Right-sized server:** 512 MB and the workstation garbage collector (`DOTNET_gcServer=0`), after the 256 MB machine ran out of memory.
@@ -168,9 +170,15 @@ dotnet test server/Tests/E2E
 
 **Lighthouse**
 
-_Before:_ `<!-- screenshot -->`
+_Before:_
 
-_After:_ `<!-- screenshot -->`
+![Lighthouse before](docs/lighthouse-before.png)
+
+_After:_
+
+![Lighthouse after](docs/lighthouse-after.png)
+
+SEO went from 82 to 100 after adding a page title, a meta description and a valid robots.txt. Performance was 90 in the second run because the API was starting from idle (Speed Index 5.3 s).
 
 ---
 
