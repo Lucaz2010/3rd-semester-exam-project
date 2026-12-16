@@ -85,6 +85,17 @@ public class HolidayCalculatorTests
     }
 
     [Fact]
+    public void MonthsEarned_LeavesMidMonth_StopsEarningAtEndDate()
+    {
+        var user = FullTimeUser();
+        user.EmploymentEnd = new DateTime(2026, 10, 15);
+
+        var months = HolidayCalculator.MonthsEarned(user, new DateTime(2026, 9, 1), new DateTime(2026, 12, 31));
+
+        Assert.Equal(1 + 15 / 31.0, months, 3);
+    }
+
+    [Fact]
     public void MonthsEarned_MonthNotFinished_EarnsNothing()
     {
         var months = HolidayCalculator.MonthsEarned(FullTimeUser(), new DateTime(2026, 12, 1), new DateTime(2026, 12, 15));
