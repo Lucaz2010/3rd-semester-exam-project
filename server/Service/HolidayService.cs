@@ -132,6 +132,22 @@ public class HolidayService(AppDbConnection db)
         return ToDto(request, request.User, GetPublicHolidays());
     }
 
+    public HolidayRequestDto EmployerCancelRequest(Guid requestId, Guid decidedBy, EmployerCancelHolidayRequestDto dto)
+    {
+        var request = GetRequest(requestId);
+        if (request.Status != HolidayStatus.Approved)
+            throw new ValidationException("Only approved holiday can be cancelled by the employer.");
+        if (request.StartDate <= DateTime.Today)
+            throw new ValidationException("A holiday that has started cannot be interrupted.");
+
+        request.Status = HolidayStatus.Cancelled;
+        request.DecidedBy = decidedBy;
+        request.DecisionReason = dto.Reason;
+        db.Update(request);
+
+        return ToDto(request, request.User, GetPublicHolidays());
+    }
+
     public BalanceDto GetBalance(Guid userId)
     {
         return CalculateBalance(GetUser(userId), GetPublicHolidays());

@@ -25,6 +25,12 @@ public class RejectHolidayRequestDto
     public string Reason { get; set; } = "";
 }
 
+public class EmployerCancelHolidayRequestDto
+{
+    [Required, MinLength(3), MaxLength(500)]
+    public string Reason { get; set; } = "";
+}
+
 [Facet(sourceType: typeof(HolidayRequest), exclude: [nameof(HolidayRequest.User)])]
 public partial class HolidayRequestDto
 {
