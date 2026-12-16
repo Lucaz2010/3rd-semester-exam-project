@@ -50,6 +50,7 @@ using (var scope = app.Services.CreateScope())
     db.CreateTable<HolidayRequest>(tableOptions: TableOptions.CreateIfNotExists);
     db.CreateTable<PublicHoliday>(tableOptions: TableOptions.CreateIfNotExists);
     db.CreateTable<RuleParameter>(tableOptions: TableOptions.CreateIfNotExists);
+    db.CreateTable<Payout>(tableOptions: TableOptions.CreateIfNotExists);
 
     if (!db.RuleParameters.Any())
     {

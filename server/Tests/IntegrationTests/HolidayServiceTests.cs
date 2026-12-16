@@ -25,6 +25,7 @@ public class HolidayServiceTests : IDisposable
         _db.CreateTable<HolidayRequest>();
         _db.CreateTable<PublicHoliday>();
         _db.CreateTable<RuleParameter>();
+        _db.CreateTable<Payout>();
         foreach (var parameter in HolidayRules.Defaults())
             _db.Insert(parameter);
 
@@ -218,6 +219,52 @@ public class HolidayServiceTests : IDisposable
 
         Assert.Throws<ValidationException>(() => _service.EmployerCancelRequest(started.HolidayRequestId,
             _accountingId, new EmployerCancelHolidayRequestDto { Reason = "Busy period" }));
+    }
+
+    private HolidayPeriodDto PeriodWithHoursLeft()
+    {
+        return _service.GetBalance(_employee.UserId).Periods
+            .First(p => p.Account == HolidayAccounts.Weeks1To5 && p.RemainingHours > 37);
+    }
+
+    private CreatePayoutDto Payout(HolidayPeriodDto period, double hours, string reason) => new()
+    {
+        UserId = _employee.UserId,
+        Account = period.Account,
+        PeriodEarnedFrom = period.EarnedFrom,
+        Hours = hours,
+        Reason = reason
+    };
+
+    [Fact]
+    public void RegisterPayout_ReducesRemainingHoursOfThatPeriod()
+    {
+        var period = PeriodWithHoursLeft();
+
+        _service.RegisterPayout(_accountingId, Payout(period, 37, PayoutReasons.FifthWeekNotTaken));
+
+        var after = _service.GetBalance(_employee.UserId).Periods
+            .Single(p => p.Account == period.Account && p.EarnedFrom == period.EarnedFrom);
+        Assert.Equal(37, after.PaidOutHours);
+        Assert.Equal(Math.Round(period.RemainingHours - 37, 2), after.RemainingHours);
+    }
+
+    [Fact]
+    public void RegisterPayout_MoreThanRemaining_Throws()
+    {
+        var period = PeriodWithHoursLeft();
+
+        Assert.Throws<ValidationException>(() => _service.RegisterPayout(_accountingId,
+            Payout(period, period.RemainingHours + 1, PayoutReasons.Leaving)));
+    }
+
+    [Fact]
+    public void RegisterPayout_InvalidReason_Throws()
+    {
+        var period = PeriodWithHoursLeft();
+
+        Assert.Throws<ValidationException>(() => _service.RegisterPayout(_accountingId,
+            Payout(period, 7.5, "Employee asked for it")));
     }
 
     [Fact]

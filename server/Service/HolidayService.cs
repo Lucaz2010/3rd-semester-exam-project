@@ -40,6 +40,7 @@ public class HolidayService(AppDbConnection db)
             throw new ValidationException("You already have holiday in this period.");
 
         var periods = HolidayCalculator.GetPeriods(user, start, rules);
+        HolidayCalculator.SubtractPayouts(periods, GetPayouts(userId));
         HolidayCalculator.SubtractUsedHours(user, periods, activeRequests, publicHolidays);
         var available = HolidayCalculator.AvailableHours(periods, dto.Account, start);
         if (hours > available)
@@ -148,6 +149,49 @@ public class HolidayService(AppDbConnection db)
         return ToDto(request, request.User, GetPublicHolidays());
     }
 
+    public PayoutDto RegisterPayout(Guid registeredBy, CreatePayoutDto dto)
+    {
+        var user = GetUser(dto.UserId);
+
+        if (dto.Reason != PayoutReasons.Leaving && dto.Reason != PayoutReasons.FifthWeekNotTaken
+            && dto.Reason != PayoutReasons.Week6NotUsed && dto.Reason != PayoutReasons.HolidayObstacle)
+            throw new ValidationException("Invalid payout reason.");
+        if (dto.Account != HolidayAccounts.Weeks1To5 && dto.Account != HolidayAccounts.Week6)
+            throw new ValidationException("Invalid account.");
+
+        var balance = CalculateBalance(user, GetPublicHolidays());
+        var period = balance.Periods.FirstOrDefault(p => p.Account == dto.Account
+                                                         && p.EarnedFrom == dto.PeriodEarnedFrom.Date);
+        if (period == null)
+            throw new ValidationException("The period does not exist.");
+        if (dto.Hours > period.RemainingHours)
+            throw new ValidationException($"Only {period.RemainingHours} hours are left in this period.");
+
+        var payout = new Payout
+        {
+            PayoutId = Guid.NewGuid(),
+            UserId = user.UserId,
+            Account = dto.Account,
+            PeriodEarnedFrom = dto.PeriodEarnedFrom.Date,
+            Hours = dto.Hours,
+            Reason = dto.Reason,
+            RegisteredBy = registeredBy,
+            CreatedAt = DateTime.Now
+        };
+        db.Insert(payout);
+
+        return new PayoutDto(payout);
+    }
+
+    public List<PayoutDto> GetPayouts()
+    {
+        return db.Payouts
+            .OrderByDescending(p => p.CreatedAt)
+            .ToList()
+            .Select(p => new PayoutDto(p))
+            .ToList();
+    }
+
     public BalanceDto GetBalance(Guid userId)
     {
         return CalculateBalance(GetUser(userId), GetPublicHolidays());
@@ -169,6 +213,7 @@ public class HolidayService(AppDbConnection db)
     {
         var today = DateTime.Today;
         var periods = HolidayCalculator.GetPeriods(user, today, GetRules());
+        HolidayCalculator.SubtractPayouts(periods, GetPayouts(user.UserId));
         HolidayCalculator.SubtractUsedHours(user, periods, GetActiveRequests(user.UserId), publicHolidays);
 
         return new BalanceDto
@@ -199,6 +244,11 @@ public class HolidayService(AppDbConnection db)
             .Where(r => r.UserId == userId
                         && (r.Status == HolidayStatus.Pending || r.Status == HolidayStatus.Approved))
             .ToList();
+    }
+
+    private List<Payout> GetPayouts(Guid userId)
+    {
+        return db.Payouts.Where(p => p.UserId == userId).ToList();
     }
 
     private HolidayRules GetRules()

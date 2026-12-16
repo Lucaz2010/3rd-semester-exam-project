@@ -51,6 +51,43 @@ export interface RejectHolidayRequestDto {
   reason: string;
 }
 
+export interface PayoutDto {
+  /** @format guid */
+  payoutId?: string;
+  /** @format guid */
+  userId?: string;
+  account?: string;
+  /** @format date-time */
+  periodEarnedFrom?: string;
+  /** @format double */
+  hours?: number;
+  reason?: string;
+  /** @format guid */
+  registeredBy?: string;
+  /** @format date-time */
+  createdAt?: string;
+}
+
+export interface CreatePayoutDto {
+  /**
+   * @format guid
+   * @minLength 1
+   */
+  userId: string;
+  /** @minLength 1 */
+  account: string;
+  /** @format date-time */
+  periodEarnedFrom: string;
+  /**
+   * @format double
+   * @min 0.01
+   * @max 1000
+   */
+  hours?: number;
+  /** @minLength 1 */
+  reason: string;
+}
+
 export interface EmployerCancelHolidayRequestDto {
   /**
    * @minLength 3
@@ -84,6 +121,8 @@ export interface HolidayPeriodDto {
   earnedHours?: number;
   /** @format double */
   usedHours?: number;
+  /** @format double */
+  paidOutHours?: number;
   /** @format double */
   remainingHours?: number;
 }
@@ -544,6 +583,28 @@ export class Api<
      * No description
      *
      * @tags Holiday
+     * @name HolidayRegisterPayout
+     * @request POST:/Holiday/RegisterPayout
+     * @secure
+     */
+    holidayRegisterPayout: (
+      data: CreatePayoutDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<PayoutDto, any>({
+        path: `/Holiday/RegisterPayout`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Holiday
      * @name HolidayEmployerCancelRequest
      * @request POST:/Holiday/EmployerCancelRequest/{id}
      * @secure
@@ -615,6 +676,23 @@ export class Api<
         path: `/Holiday/GetRequests`,
         method: "GET",
         query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Holiday
+     * @name HolidayGetPayouts
+     * @request GET:/Holiday/GetPayouts
+     * @secure
+     */
+    holidayGetPayouts: (params: RequestParams = {}) =>
+      this.request<PayoutDto[], any>({
+        path: `/Holiday/GetPayouts`,
+        method: "GET",
         secure: true,
         format: "json",
         ...params,

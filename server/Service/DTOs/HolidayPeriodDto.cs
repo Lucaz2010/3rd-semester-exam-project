@@ -9,5 +9,6 @@ public class HolidayPeriodDto
     public DateTime UsableTo { get; set; }
     public double EarnedHours { get; set; }
     public double UsedHours { get; set; }
-    public double RemainingHours => Math.Round(EarnedHours - UsedHours, 2);
+    public double PaidOutHours { get; set; }
+    public double RemainingHours => Math.Round(EarnedHours - UsedHours - PaidOutHours, 2);
 }
