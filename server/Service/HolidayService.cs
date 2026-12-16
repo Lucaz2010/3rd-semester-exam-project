@@ -26,8 +26,12 @@ public class HolidayService(AppDbConnection db)
         if (hours == 0)
             throw new ValidationException("The period has no working days.");
 
-        var noticeMonths = dto.Account == HolidayAccounts.Weeks1To5
-                           && HolidayCalculator.IsMainHoliday(user, start, end, publicHolidays) ? 3 : 1;
+        var rules = GetRules();
+        var noticeKey = dto.Account == HolidayAccounts.Weeks1To5
+                        && HolidayCalculator.IsMainHoliday(user, start, end, publicHolidays)
+            ? RuleKeys.NoticeMonthsMainHoliday
+            : RuleKeys.NoticeMonthsOther;
+        var noticeMonths = (int)rules.Get(noticeKey, DateTime.Today);
         if (start < DateTime.Today.AddMonths(noticeMonths))
             throw new ValidationException($"Holiday must be requested at least {noticeMonths} month(s) ahead.");
 
@@ -35,7 +39,7 @@ public class HolidayService(AppDbConnection db)
         if (activeRequests.Any(r => r.StartDate <= end && r.EndDate >= start))
             throw new ValidationException("You already have holiday in this period.");
 
-        var periods = HolidayCalculator.GetPeriods(user, start);
+        var periods = HolidayCalculator.GetPeriods(user, start, rules);
         HolidayCalculator.SubtractUsedHours(user, periods, activeRequests, publicHolidays);
         var available = HolidayCalculator.AvailableHours(periods, dto.Account, start);
         if (hours > available)
@@ -148,7 +152,7 @@ public class HolidayService(AppDbConnection db)
     private BalanceDto CalculateBalance(User user, List<DateTime> publicHolidays)
     {
         var today = DateTime.Today;
-        var periods = HolidayCalculator.GetPeriods(user, today);
+        var periods = HolidayCalculator.GetPeriods(user, today, GetRules());
         HolidayCalculator.SubtractUsedHours(user, periods, GetActiveRequests(user.UserId), publicHolidays);
 
         return new BalanceDto
@@ -179,6 +183,11 @@ public class HolidayService(AppDbConnection db)
             .Where(r => r.UserId == userId
                         && (r.Status == HolidayStatus.Pending || r.Status == HolidayStatus.Approved))
             .ToList();
+    }
+
+    private HolidayRules GetRules()
+    {
+        return new HolidayRules(db.RuleParameters.ToList());
     }
 
     private List<DateTime> GetPublicHolidays()
