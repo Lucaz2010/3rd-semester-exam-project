@@ -179,6 +179,48 @@ public class HolidayServiceTests : IDisposable
     }
 
     [Fact]
+    public void EmployerCancelRequest_Approved_IsCancelledWithReason()
+    {
+        var request = _service.CreateRequest(_employee.UserId, OneWeek(MondayInTwoMonths()));
+        _service.ApproveRequest(request.HolidayRequestId, _accountingId);
+
+        var result = _service.EmployerCancelRequest(request.HolidayRequestId, _accountingId,
+            new EmployerCancelHolidayRequestDto { Reason = "Important customer meeting" });
+
+        Assert.Equal(HolidayStatus.Cancelled, result.Status);
+        Assert.Equal("Important customer meeting", result.DecisionReason);
+        Assert.Equal(_accountingId, result.DecidedBy);
+    }
+
+    [Fact]
+    public void EmployerCancelRequest_Pending_Throws()
+    {
+        var request = _service.CreateRequest(_employee.UserId, OneWeek(MondayInTwoMonths()));
+
+        Assert.Throws<ValidationException>(() => _service.EmployerCancelRequest(request.HolidayRequestId,
+            _accountingId, new EmployerCancelHolidayRequestDto { Reason = "Busy period" }));
+    }
+
+    [Fact]
+    public void EmployerCancelRequest_HolidayAlreadyStarted_Throws()
+    {
+        var started = new HolidayRequest
+        {
+            HolidayRequestId = Guid.NewGuid(),
+            UserId = _employee.UserId,
+            StartDate = DateTime.Today.AddDays(-1),
+            EndDate = DateTime.Today.AddDays(3),
+            Account = HolidayAccounts.Weeks1To5,
+            Status = HolidayStatus.Approved,
+            CreatedAt = DateTime.Now
+        };
+        _db.Insert(started);
+
+        Assert.Throws<ValidationException>(() => _service.EmployerCancelRequest(started.HolidayRequestId,
+            _accountingId, new EmployerCancelHolidayRequestDto { Reason = "Busy period" }));
+    }
+
+    [Fact]
     public void GetAllBalances_ReturnsEveryEmployee()
     {
         var balances = _service.GetAllBalances();
