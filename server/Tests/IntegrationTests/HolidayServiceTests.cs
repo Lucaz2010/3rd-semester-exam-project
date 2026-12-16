@@ -24,6 +24,9 @@ public class HolidayServiceTests : IDisposable
         _db.CreateTable<User>();
         _db.CreateTable<HolidayRequest>();
         _db.CreateTable<PublicHoliday>();
+        _db.CreateTable<RuleParameter>();
+        foreach (var parameter in HolidayRules.Defaults())
+            _db.Insert(parameter);
 
         _employee = new User
         {
