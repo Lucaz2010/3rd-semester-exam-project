@@ -27,4 +27,7 @@ public static class RuleKeys
     public const string Week6HoursPerMonth = "Week6HoursPerMonth";
     public const string NoticeMonthsOther = "NoticeMonthsOther";
     public const string NoticeMonthsMainHoliday = "NoticeMonthsMainHoliday";
+    public const string MainHolidayDays = "MainHolidayDays";
+    public const string MainHolidayFirstMonth = "MainHolidayFirstMonth";
+    public const string MainHolidayLastMonth = "MainHolidayLastMonth";
 }
