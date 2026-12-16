@@ -51,6 +51,14 @@ export interface RejectHolidayRequestDto {
   reason: string;
 }
 
+export interface EmployerCancelHolidayRequestDto {
+  /**
+   * @minLength 3
+   * @maxLength 500
+   */
+  reason: string;
+}
+
 export interface BalanceDto {
   /** @format guid */
   userId?: string;
@@ -524,6 +532,29 @@ export class Api<
     ) =>
       this.request<HolidayRequestDto, any>({
         path: `/Holiday/RejectRequest/${id}`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Holiday
+     * @name HolidayEmployerCancelRequest
+     * @request POST:/Holiday/EmployerCancelRequest/{id}
+     * @secure
+     */
+    holidayEmployerCancelRequest: (
+      id: string,
+      data: EmployerCancelHolidayRequestDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<HolidayRequestDto, any>({
+        path: `/Holiday/EmployerCancelRequest/${id}`,
         method: "POST",
         body: data,
         secure: true,

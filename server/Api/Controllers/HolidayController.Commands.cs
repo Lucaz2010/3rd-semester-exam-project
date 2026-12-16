@@ -32,4 +32,11 @@ public partial class HolidayController
     {
         return service.RejectRequest(id, CurrentUserId, dto);
     }
+
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Accounting}")]
+    [HttpPost(nameof(EmployerCancelRequest) + "/{id}")]
+    public HolidayRequestDto EmployerCancelRequest([FromRoute] Guid id, [FromBody] EmployerCancelHolidayRequestDto dto)
+    {
+        return service.EmployerCancelRequest(id, CurrentUserId, dto);
+    }
 }
