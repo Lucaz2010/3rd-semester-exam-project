@@ -177,7 +177,7 @@ _After:_ `<!-- screenshot -->`
 ## Added features
 
 ### Rules as parameters with effective dates
-- The holiday rules are stored in `rule_parameters` (key, value, effective from) instead of being hardcoded: days earned per month (2.08), week-6 hours per month (3.083), and notice months (1 / 3).
+- The holiday rules are stored in `rule_parameters` (key, value, effective from) instead of being hardcoded: days earned per month (2.08), week-6 hours per month (3.083), notice months (1 / 3), and the main holiday rule (15 working days between May and September).
 - A change is always a **new row**. Rows are never edited or deleted, and a new value cannot start in the past, so history is never rewritten.
 - `HolidayRules.Get(key, date)` returns the value valid on a date. The calculator uses the value valid in each month.
 - Admin adds values on the Admin page; Admin and Accounting can see the history.
