@@ -25,6 +25,27 @@ public class RejectHolidayRequestDto
     public string Reason { get; set; } = "";
 }
 
+public class CreatePayoutDto
+{
+    [Required]
+    public Guid UserId { get; set; }
+
+    [Required]
+    public string Account { get; set; } = "";
+
+    [Required]
+    public DateTime PeriodEarnedFrom { get; set; }
+
+    [Range(0.01, 1000)]
+    public double Hours { get; set; }
+
+    [Required]
+    public string Reason { get; set; } = "";
+}
+
+[Facet(sourceType: typeof(Payout))]
+public partial class PayoutDto;
+
 public class EmployerCancelHolidayRequestDto
 {
     [Required, MinLength(3), MaxLength(500)]

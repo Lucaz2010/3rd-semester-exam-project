@@ -197,6 +197,18 @@ public static class HolidayCalculator
         }
     }
 
+    // A payout belongs to one exact period: same account and same start of earning
+    public static void SubtractPayouts(List<HolidayPeriodDto> periods, List<Payout> payouts)
+    {
+        foreach (var payout in payouts)
+        {
+            var period = periods.FirstOrDefault(p => p.Account == payout.Account
+                                                     && p.EarnedFrom == payout.PeriodEarnedFrom.Date);
+            if (period != null)
+                period.PaidOutHours += payout.Hours;
+        }
+    }
+
     public static double AvailableHours(List<HolidayPeriodDto> periods, string account, DateTime date)
     {
         return periods

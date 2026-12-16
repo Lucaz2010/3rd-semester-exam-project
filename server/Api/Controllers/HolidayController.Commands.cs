@@ -34,6 +34,13 @@ public partial class HolidayController
     }
 
     [Authorize(Roles = $"{Roles.Admin},{Roles.Accounting}")]
+    [HttpPost(nameof(RegisterPayout))]
+    public PayoutDto RegisterPayout([FromBody] CreatePayoutDto dto)
+    {
+        return service.RegisterPayout(CurrentUserId, dto);
+    }
+
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Accounting}")]
     [HttpPost(nameof(EmployerCancelRequest) + "/{id}")]
     public HolidayRequestDto EmployerCancelRequest([FromRoute] Guid id, [FromBody] EmployerCancelHolidayRequestDto dto)
     {

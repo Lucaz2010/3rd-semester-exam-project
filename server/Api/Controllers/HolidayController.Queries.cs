@@ -34,6 +34,13 @@ public partial class HolidayController(HolidayService service) : ControllerBase
     }
 
     [Authorize(Roles = $"{Roles.Admin},{Roles.Accounting}")]
+    [HttpGet(nameof(GetPayouts))]
+    public List<PayoutDto> GetPayouts()
+    {
+        return service.GetPayouts();
+    }
+
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Accounting}")]
     [HttpGet(nameof(GetAllBalances))]
     public List<BalanceDto> GetAllBalances()
     {
