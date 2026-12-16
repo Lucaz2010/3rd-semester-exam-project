@@ -277,9 +277,10 @@ SEO went from 82 to 100 after adding a page title, a meta description and a vali
 
 I used **Claude Code** (Anthropic) as an assistant during the project.
 
-**Created the feature branches names, write the commit messages and pull request descriptions, push the code, and run the Fly.io deployments from the command line, all under my direction.
+Created the feature branches names, write the commit messages and pull request descriptions, push the code, and run the Fly.io deployments from the command line, all under my direction.
 I reviewed every pull request myself, left the review comments, and merged them into main." 
-**Other examples of AI assistance:
+
+Other examples of AI assistance:
 - Main help with Playwright E2E tests against the deployed system.
 - Syntax problems, logic reviews, brainstorming the aplication design.
 
