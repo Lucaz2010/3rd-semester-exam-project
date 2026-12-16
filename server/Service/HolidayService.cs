@@ -28,7 +28,7 @@ public class HolidayService(AppDbConnection db)
 
         var rules = GetRules();
         var noticeKey = dto.Account == HolidayAccounts.Weeks1To5
-                        && HolidayCalculator.IsMainHoliday(user, start, end, publicHolidays)
+                        && HolidayCalculator.IsMainHoliday(user, start, end, publicHolidays, rules)
             ? RuleKeys.NoticeMonthsMainHoliday
             : RuleKeys.NoticeMonthsOther;
         var noticeMonths = (int)rules.Get(noticeKey, DateTime.Today);

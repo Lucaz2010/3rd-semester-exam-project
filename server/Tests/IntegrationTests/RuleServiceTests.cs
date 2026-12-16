@@ -74,6 +74,6 @@ public class RuleServiceTests : IDisposable
             EffectiveFrom = DateTime.Today.AddMonths(1)
         });
 
-        Assert.Equal(5, _service.GetParameters().Count);
+        Assert.Equal(HolidayRules.Defaults().Count + 1, _service.GetParameters().Count);
     }
 }

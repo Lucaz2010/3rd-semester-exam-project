@@ -26,7 +26,10 @@ public class HolidayRules(List<RuleParameter> parameters)
             Create(RuleKeys.Weeks1To5DaysPerMonth, 2.08, from),
             Create(RuleKeys.Week6HoursPerMonth, 3.083, from),
             Create(RuleKeys.NoticeMonthsOther, 1, from),
-            Create(RuleKeys.NoticeMonthsMainHoliday, 3, from)
+            Create(RuleKeys.NoticeMonthsMainHoliday, 3, from),
+            Create(RuleKeys.MainHolidayDays, 15, from),
+            Create(RuleKeys.MainHolidayFirstMonth, 5, from),
+            Create(RuleKeys.MainHolidayLastMonth, 9, from)
         ];
     }
 

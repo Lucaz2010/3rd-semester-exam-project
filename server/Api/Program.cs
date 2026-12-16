@@ -52,9 +52,9 @@ using (var scope = app.Services.CreateScope())
     db.CreateTable<RuleParameter>(tableOptions: TableOptions.CreateIfNotExists);
     db.CreateTable<Payout>(tableOptions: TableOptions.CreateIfNotExists);
 
-    if (!db.RuleParameters.Any())
+    foreach (var parameter in HolidayRules.Defaults())
     {
-        foreach (var parameter in HolidayRules.Defaults())
+        if (!db.RuleParameters.Any(p => p.Key == parameter.Key))
             db.Insert(parameter);
     }
 

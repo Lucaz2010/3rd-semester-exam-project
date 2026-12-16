@@ -20,8 +20,8 @@ public class RuleService(AppDbConnection db)
 
     public RuleParameterDto AddParameter(CreateRuleParameterDto dto)
     {
-        if (dto.Key != RuleKeys.Weeks1To5DaysPerMonth && dto.Key != RuleKeys.Week6HoursPerMonth
-            && dto.Key != RuleKeys.NoticeMonthsOther && dto.Key != RuleKeys.NoticeMonthsMainHoliday)
+        var knownRule = HolidayRules.Defaults().Any(p => p.Key == dto.Key);
+        if (!knownRule)
             throw new ValidationException("Unknown rule.");
 
         if (dto.EffectiveFrom.Date < DateTime.Today)

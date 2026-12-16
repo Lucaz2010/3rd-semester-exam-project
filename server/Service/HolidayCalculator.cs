@@ -216,11 +216,16 @@ public static class HolidayCalculator
             .Sum(p => Math.Max(0, p.RemainingHours));
     }
 
-    // Main holiday = at least 15 working days between May and September
-    public static bool IsMainHoliday(User user, DateTime start, DateTime end, List<DateTime> publicHolidays)
+    // Main holiday = at least 15 working days between May and September (the numbers are rule parameters)
+    public static bool IsMainHoliday(User user, DateTime start, DateTime end, List<DateTime> publicHolidays,
+        HolidayRules rules)
     {
-        var inSummer = start.Month >= 5 && end.Month <= 9 && start.Year == end.Year;
-        return inSummer && WorkingDays(user, start, end, publicHolidays) >= 15;
+        var minimumDays = rules.Get(RuleKeys.MainHolidayDays, start);
+        var firstMonth = rules.Get(RuleKeys.MainHolidayFirstMonth, start);
+        var lastMonth = rules.Get(RuleKeys.MainHolidayLastMonth, start);
+
+        var inWindow = start.Month >= firstMonth && end.Month <= lastMonth && start.Year == end.Year;
+        return inWindow && WorkingDays(user, start, end, publicHolidays) >= minimumDays;
     }
 
     // The holiday year starts 1 September: from September it is this year's, before September last year's

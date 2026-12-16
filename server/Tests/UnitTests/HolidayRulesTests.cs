@@ -46,6 +46,23 @@ public class HolidayRulesTests
     }
 
     [Fact]
+    public void IsMainHoliday_MinimumDaysChangedTo10_TwoWeeksBecomeMainHoliday()
+    {
+        var parameters = HolidayRules.Defaults();
+        parameters.Add(HolidayRules.Create(RuleKeys.MainHolidayDays, 10, new DateTime(2027, 1, 1)));
+        var rules = new HolidayRules(parameters);
+        var twoWeeksStart = new DateTime(2027, 7, 5);
+        var twoWeeksEnd = new DateTime(2027, 7, 16);
+
+        var before = HolidayCalculator.IsMainHoliday(FullTimeUser(), twoWeeksStart, twoWeeksEnd, [],
+            new HolidayRules(HolidayRules.Defaults()));
+        var after = HolidayCalculator.IsMainHoliday(FullTimeUser(), twoWeeksStart, twoWeeksEnd, [], rules);
+
+        Assert.False(before);
+        Assert.True(after);
+    }
+
+    [Fact]
     public void GetPeriods_NewRate_DoesNotChangeOlderPeriods()
     {
         var periods = HolidayCalculator.GetPeriods(FullTimeUser(), new DateTime(2026, 8, 31), RulesWithNewRateFrom2026());

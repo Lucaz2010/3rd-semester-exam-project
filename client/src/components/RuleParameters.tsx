@@ -8,6 +8,9 @@ const ruleNames: Record<string, string> = {
     Week6HoursPerMonth: "6th week: hours earned per month (full time)",
     NoticeMonthsOther: "Notice in months: other holiday",
     NoticeMonthsMainHoliday: "Notice in months: main holiday",
+    MainHolidayDays: "Main holiday: minimum working days",
+    MainHolidayFirstMonth: "Main holiday: first month (5 = May)",
+    MainHolidayLastMonth: "Main holiday: last month (9 = September)",
 };
 
 export default function RuleParameters() {
