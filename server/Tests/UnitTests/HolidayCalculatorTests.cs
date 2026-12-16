@@ -137,6 +137,24 @@ public class HolidayCalculatorTests
     }
 
     [Fact]
+    public void SubtractPayouts_PaidOutHours_AreNotAvailableAnymore()
+    {
+        var periods = HolidayCalculator.GetPeriods(FullTimeUser(), new DateTime(2026, 11, 30), Rules);
+        var period = periods.Single(p => p.Account == HolidayAccounts.Weeks1To5 && p.EarnedFrom == new DateTime(2025, 9, 1));
+        var payout = new Payout
+        {
+            Account = HolidayAccounts.Weeks1To5,
+            PeriodEarnedFrom = new DateTime(2025, 9, 1),
+            Hours = 37
+        };
+
+        HolidayCalculator.SubtractPayouts(periods, [payout]);
+
+        Assert.Equal(37, period.PaidOutHours);
+        Assert.Equal(184.7 - 37, period.RemainingHours, 2);
+    }
+
+    [Fact]
     public void IsMainHoliday_ThreeWeeksInJuly_IsTrue()
     {
         Assert.True(HolidayCalculator.IsMainHoliday(FullTimeUser(),
