@@ -222,35 +222,45 @@ _After:_ `<!-- screenshot -->`
 
 ---
 
+## Requirements overview
+
+✅ done · ⚠️ partly · ❌ not done · ➖ out of scope (16 Nov status meeting: money is handled by payroll, hourly-paid staff are not relevant)
+
+| Case requirement | Status | Where / note |
+|---|:-:|---|
+| Employees apply for holiday, accounting approves and has an overview | ✅ | Holiday page, Accounting page |
+| Two separate accounts with their own earning and usage periods | ✅ | `Weeks1To5Periods`, `Week6Periods` |
+| Monthly accrual, part time, start or leave mid-month | ✅ | `MonthFraction`, `Earned` |
+| Whole days → hours with the employee's own schedule | ✅ | `HoursForDay` |
+| Weekends and public holidays never count | ✅ | `public_holidays` table |
+| Notice rules and main holiday definition | ✅ | rule parameters |
+| Expiry dates shown to employees and accounting | ✅ | Holiday periods table |
+| Cancellation by the employer, with a reason | ✅ | `EmployerCancelRequest` |
+| Leaving the company | ✅ | end date stops accrual, then payout |
+| Payouts handled by accounting, never requested by employees | ✅ | `payouts` table, in hours |
+| Rules as parameters with effective dates | ⚠️ | 7 rules are parameters; periods are fixed in code; no presets |
+| Right to 15 consecutive days of main holiday | ⚠️ | used for notice, not enforced |
+| Flag balances that must be taken, transferred or paid out | ⚠️ | expiry dates shown, no flag |
+| Transfer agreements | ❌ | further work |
+| Illness and other holiday obstacles | ❌ | further work |
+| Work schedule history | ❌ | further work |
+| Holiday liability in DKK, supplement and payout percentages | ➖ | payroll |
+| Hourly-paid staff | ➖ | not relevant |
+
 ## Further work
 
-The status meeting on 16 November clarified the scope:
-- money is handled by payroll, so the system only deals with time
-- hourly-paid staff are out of scope
-- third-party login and notifications are not required
-
-What I would build with more time, and how:
-
-1. **Work schedule history.**
-   - A `work_schedules` table (user, valid from, valid to, Mon–Fri from HH:MM to HH:MM), editable only by Accounting or the system owner.
-   - The calculator uses the schedule valid on each date, both for accrual and for the cost of a holiday day.
-   - When a schedule changes, the remaining balance is converted so the number of *days* stays the same.
-   - Today, one current schedule (hours per weekday) is stored on the user.
-2. **More rules as parameters, and presets.** Accrual rates and notice months are parameters already (see Added features). Next:
-   - make the periods parameters too
-   - let the system owner add public holidays and company days off
-   - add presets: ready-made sets of parameters the admin picks as a starting point
-3. **Team holiday calendar.** A calendar/Gantt view where everyone can see everyone's planned holiday and how many people are absent on a given day.
-4. **Balance on a future date.** `GetBalance?asOf=2027-12-01` (the calculator already takes an `asOf` date), so an employee can see how much holiday they will have if they wait.
-5. **Holiday debt.** Allow up to one week of negative balance, but require the balance to be 0 or positive on 31 August.
-6. **Cancellation as a request.** Cancelling already approved holiday should be a request that the accountant approves or denies. Today the employee can cancel directly.
-7. **Transfer requests.** An employee requests to transfer up to 5 days to the next period, and the accountant approves or denies, like a holiday request. Transferred hours are used first.
-8. **Roles from the clarification.** Exactly one accountant and one system owner login, separate from their own employee accounts, with organisation e-mails (`x@businessesbjerg.com`) as usernames. Today: Employee / Accounting / Admin roles, where Admin = system owner.
-9. **Holiday obstacles and the main holiday rule.**
-   - Illness before or during a holiday.
-   - Checking the 15 consecutive days between May and September.
-   - Flagging balances that must be taken, transferred or paid out before they expire.
-10. More tests: controller/API tests with `WebApplicationFactory`, and more E2E flows (approve/reject).
+| Feature | How I would build it |
+|---|---|
+| Work schedule history | `work_schedules` table (user, valid from, Mon–Fri from–to); the calculator uses the schedule valid on each date |
+| More parameters and presets | Periods as parameters, public holidays added by the system owner, presets = ready-made sets of rule rows |
+| Transfer requests | Employee requests up to 5 days to the next period, the accountant approves; transferred hours are used first |
+| Illness / holiday obstacles | Register illness on a request and give the days back after the first 5 sick days |
+| Cancellation as a request | Cancelling approved holiday becomes a request the accountant approves or denies |
+| Holiday debt | Up to one week negative, but 0 or more on 31 August |
+| Team holiday calendar | Everyone sees who is absent on each day |
+| Balance on a future date | `GetBalance?asOf=...` – the calculator already takes an `asOf` date |
+| Roles from the clarification | One accountant and one system owner login with organisation e-mails |
+| More tests | API tests with `WebApplicationFactory`, more E2E flows (approve, reject, payout) |
 
 ---
 
