@@ -259,6 +259,24 @@ public class HolidayServiceTests : IDisposable
     }
 
     [Fact]
+    public void RegisterPayout_FifthWeekMoreThanOneWeek_Throws()
+    {
+        var period = PeriodWithHoursLeft();
+
+        Assert.Throws<ValidationException>(() => _service.RegisterPayout(_accountingId,
+            Payout(period, 38, PayoutReasons.FifthWeekNotTaken)));
+    }
+
+    [Fact]
+    public void RegisterPayout_Week6ReasonOnWeeks1To5_Throws()
+    {
+        var period = PeriodWithHoursLeft();
+
+        Assert.Throws<ValidationException>(() => _service.RegisterPayout(_accountingId,
+            Payout(period, 7.5, PayoutReasons.Week6NotUsed)));
+    }
+
+    [Fact]
     public void RegisterPayout_InvalidReason_Throws()
     {
         var period = PeriodWithHoursLeft();
