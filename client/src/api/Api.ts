@@ -80,6 +80,31 @@ export interface HolidayPeriodDto {
   remainingHours?: number;
 }
 
+export interface RuleParameterDto {
+  /** @format guid */
+  ruleParameterId?: string;
+  key?: string;
+  /** @format double */
+  value?: number;
+  /** @format date-time */
+  effectiveFrom?: string;
+  /** @format date-time */
+  createdAt?: string;
+}
+
+export interface CreateRuleParameterDto {
+  /** @minLength 1 */
+  key: string;
+  /**
+   * @format double
+   * @min 0
+   * @max 100
+   */
+  value?: number;
+  /** @format date-time */
+  effectiveFrom: string;
+}
+
 export interface LoginResponseDto {
   /** @format guid */
   userId?: string;
@@ -594,6 +619,46 @@ export class Api<
         path: `/Holiday/GetBalance/${userId}`,
         method: "GET",
         secure: true,
+        format: "json",
+        ...params,
+      }),
+  };
+  rule = {
+    /**
+     * No description
+     *
+     * @tags Rule
+     * @name RuleGetParameters
+     * @request GET:/Rule/GetParameters
+     * @secure
+     */
+    ruleGetParameters: (params: RequestParams = {}) =>
+      this.request<RuleParameterDto[], any>({
+        path: `/Rule/GetParameters`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Rule
+     * @name RuleAddParameter
+     * @request POST:/Rule/AddParameter
+     * @secure
+     */
+    ruleAddParameter: (
+      data: CreateRuleParameterDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<RuleParameterDto, any>({
+        path: `/Rule/AddParameter`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

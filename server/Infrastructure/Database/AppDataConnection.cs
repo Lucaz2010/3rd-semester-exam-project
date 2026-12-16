@@ -14,4 +14,5 @@ public class AppDbConnection : DataConnection
     public ITable<User> Users => this.GetTable<User>();
     public ITable<HolidayRequest> HolidayRequests => this.GetTable<HolidayRequest>();
     public ITable<PublicHoliday> PublicHolidays => this.GetTable<PublicHoliday>();
+    public ITable<RuleParameter> RuleParameters => this.GetTable<RuleParameter>();
 }

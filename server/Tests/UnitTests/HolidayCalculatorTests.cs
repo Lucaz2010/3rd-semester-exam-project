@@ -6,6 +6,7 @@ namespace UnitTests;
 public class HolidayCalculatorTests
 {
     private readonly List<DateTime> _publicHolidays = [new DateTime(2026, 12, 24)];
+    private static readonly HolidayRules Rules = new(HolidayRules.Defaults());
 
     private static User FullTimeUser(DateTime? start = null) => new()
     {
@@ -47,7 +48,7 @@ public class HolidayCalculatorTests
     [Fact]
     public void GetPeriods_FullYear_Earns25DaysForWeeks1To5()
     {
-        var periods = HolidayCalculator.GetPeriods(FullTimeUser(), new DateTime(2026, 8, 31));
+        var periods = HolidayCalculator.GetPeriods(FullTimeUser(), new DateTime(2026, 8, 31), Rules);
 
         var period = periods.Single(p => p.Account == HolidayAccounts.Weeks1To5 && p.EarnedFrom == new DateTime(2025, 9, 1));
         Assert.Equal(184.7, period.EarnedHours);
@@ -57,7 +58,7 @@ public class HolidayCalculatorTests
     [Fact]
     public void GetPeriods_FullYear_Earns37HoursForWeek6()
     {
-        var periods = HolidayCalculator.GetPeriods(FullTimeUser(), new DateTime(2026, 12, 15));
+        var periods = HolidayCalculator.GetPeriods(FullTimeUser(), new DateTime(2026, 12, 15), Rules);
 
         var period = periods.Single(p => p.Account == HolidayAccounts.Week6 && p.EarnedFrom == new DateTime(2025, 1, 1));
         Assert.Equal(37, period.EarnedHours);
@@ -66,7 +67,7 @@ public class HolidayCalculatorTests
     [Fact]
     public void GetPeriods_Week6EarnedIn2026_UsableFromMay2027ToApril2028()
     {
-        var periods = HolidayCalculator.GetPeriods(FullTimeUser(), new DateTime(2026, 12, 15));
+        var periods = HolidayCalculator.GetPeriods(FullTimeUser(), new DateTime(2026, 12, 15), Rules);
 
         var period = periods.Single(p => p.Account == HolidayAccounts.Week6 && p.EarnedFrom == new DateTime(2026, 1, 1));
         Assert.Equal(new DateTime(2027, 5, 1), period.UsableFrom);
@@ -98,7 +99,7 @@ public class HolidayCalculatorTests
         user.ThursdayHours = 0;
         user.FridayHours = 0;
 
-        var periods = HolidayCalculator.GetPeriods(user, new DateTime(2026, 9, 30));
+        var periods = HolidayCalculator.GetPeriods(user, new DateTime(2026, 9, 30), Rules);
 
         var period = periods.Single(p => p.Account == HolidayAccounts.Weeks1To5);
         Assert.Equal(9.36, period.EarnedHours);
@@ -108,7 +109,7 @@ public class HolidayCalculatorTests
     public void SubtractUsedHours_ApprovedWeek_ReducesBalance()
     {
         var user = FullTimeUser();
-        var periods = HolidayCalculator.GetPeriods(user, new DateTime(2026, 11, 30));
+        var periods = HolidayCalculator.GetPeriods(user, new DateTime(2026, 11, 30), Rules);
         var request = new HolidayRequest
         {
             StartDate = new DateTime(2026, 11, 16),

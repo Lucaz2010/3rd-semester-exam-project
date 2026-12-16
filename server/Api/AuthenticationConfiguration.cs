@@ -12,6 +12,7 @@ public static class AuthenticationConfiguration
     {
         services.AddScoped<UserService>();
         services.AddScoped<HolidayService>();
+        services.AddScoped<RuleService>();
         services.AddScoped<IPasswordHasher, Argon2PasswordHasher>();
         services.AddScoped<ITokenService, JwtTokenService>();
 
