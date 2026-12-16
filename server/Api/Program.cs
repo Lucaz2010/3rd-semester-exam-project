@@ -2,6 +2,7 @@ using Api;
 using Infrastructure.Data;
 using Infrastructure.Entities;
 using LinqToDB;
+using Service;
 using Service.Security;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -48,6 +49,13 @@ using (var scope = app.Services.CreateScope())
     db.CreateTable<User>(tableOptions: TableOptions.CreateIfNotExists);
     db.CreateTable<HolidayRequest>(tableOptions: TableOptions.CreateIfNotExists);
     db.CreateTable<PublicHoliday>(tableOptions: TableOptions.CreateIfNotExists);
+    db.CreateTable<RuleParameter>(tableOptions: TableOptions.CreateIfNotExists);
+
+    if (!db.RuleParameters.Any())
+    {
+        foreach (var parameter in HolidayRules.Defaults())
+            db.Insert(parameter);
+    }
 
     var adminPassword = builder.Configuration["Seed:AdminPassword"];
     if (!db.Users.Any() && adminPassword != null)
